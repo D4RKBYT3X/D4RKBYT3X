@@ -1,5 +1,11 @@
 # Histórico do XENON
 
+## 0.7.6-beta.2 · Canal oficial de atualização
+
+- Consulta automática ao iniciar, com opção de desativar e verificação manual.
+- Manifesto assinado e pacote restrito ao executável do launcher.
+- Canal GitHub Latest para compatibilidade com a Beta 1 pública. A versão permanece em testes.
+
 ## 0.7.6-beta.1 · Primeira beta para distribuição
 
 - Integração com a versão 0.7.6 do VODKA por processo externo.

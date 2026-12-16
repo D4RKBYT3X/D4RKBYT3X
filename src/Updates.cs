@@ -16,16 +16,12 @@ using System.Collections.Generic;
 using Path=System.IO.Path;
 
 partial class Xenon {
- const string Release="0.7.6", PublicKey=@"<RSAKeyValue><Modulus>sy2i28cZpNvq5jufliTSOqUN4c2Y1/9CtatTpEH3KDbzFtRiu83xwqb0Iv1IqFb29wctNGpjB6RmMMgNR+tjL9DwXQCqGE0Yarc8LJ7kUV6zmqn+fjZzdGVCbTuUM6t5Mri7ORRCGJWjkt+JqENPMY0k/U7I0Q27hprfB3GAyUwBezhmQAkh7zUT6KCWX8TIHUR8JISUd372yi/qpTt8N/CozD1KFfF1lf2aPw2vrqQK1UeMaggGeqta4RhU+Chd4OUvjxmTbSFf1nMAAM+Zg/1LhJHoYUPOx3Zw2CGp3XJf3H3btSnhWGpup2V7C2Cm8SB9KOwLD1W23MYY/wRsQOy4YYRwfA4Ez17OUuhttJp1xFvRHmJQK90klliUiqqwaKPBMnjF+O6deDprtGdEFMjmIZFhHZKJQLZRXuzWtYqJsD6xuXC9SkESzU7ika6Nlidtl2ZK1UT5JFRj/CEYdK4WkQHlFlHh8I+WJPieaetQtsIC6PdJCljYG9HTNnsF</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
+ const string Release="0.7.6.2", PublicKey=@"<RSAKeyValue><Modulus>sy2i28cZpNvq5jufliTSOqUN4c2Y1/9CtatTpEH3KDbzFtRiu83xwqb0Iv1IqFb29wctNGpjB6RmMMgNR+tjL9DwXQCqGE0Yarc8LJ7kUV6zmqn+fjZzdGVCbTuUM6t5Mri7ORRCGJWjkt+JqENPMY0k/U7I0Q27hprfB3GAyUwBezhmQAkh7zUT6KCWX8TIHUR8JISUd372yi/qpTt8N/CozD1KFfF1lf2aPw2vrqQK1UeMaggGeqta4RhU+Chd4OUvjxmTbSFf1nMAAM+Zg/1LhJHoYUPOx3Zw2CGp3XJf3H3btSnhWGpup2V7C2Cm8SB9KOwLD1W23MYY/wRsQOy4YYRwfA4Ez17OUuhttJp1xFvRHmJQK90klliUiqqwaKPBMnjF+O6deDprtGdEFMjmIZFhHZKJQLZRXuzWtYqJsD6xuXC9SkESzU7ika6Nlidtl2ZK1UT5JFRj/CEYdK4WkQHlFlHh8I+WJPieaetQtsIC6PdJCljYG9HTNnsF</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
  static string ExeName=Path.GetFileName(typeof(Xenon).Assembly.Location);
- static string Channel=Local("canal-xenon.txt");
+ const string Official="D4RKBYT3X/D4RKBYT3X";
  static string Store=Local("Atualizacoes");
- static string Repo(string s){
-  s=Regex.Replace(s.Trim().TrimEnd('/'),"^https://github[.]com/","",RegexOptions.IgnoreCase);
-  if(!Regex.IsMatch(s,@"^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,99}$"))throw new Exception("Informe o endereço do repositório público no GitHub.");
-  return s;
- }
- static string GetRepo(){return File.Exists(Channel)?Repo(File.ReadAllText(Channel)):"";}
+ static string OptOut=Local("xenon-sem-consulta.txt");
+ static string GetRepo(){return Official;}
  static string Hash(string file){
   using(var sha=SHA256.Create())using(var f=File.OpenRead(file))return BitConverter.ToString(sha.ComputeHash(f)).Replace("-","");
  }
@@ -42,6 +38,7 @@ partial class Xenon {
   return m;
  }
  static async Task Fetch(string url,string dest,long limit,Action<double> progress){
+  System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
   using(var h=new HttpClient()){h.Timeout=TimeSpan.FromSeconds(25);h.DefaultRequestHeaders.UserAgent.ParseAdd("Xenon/"+Release);
    using(var res=await h.GetAsync(url,HttpCompletionOption.ResponseHeadersRead)){
     res.EnsureSuccessStatusCode();
@@ -64,7 +61,7 @@ partial class Xenon {
   Directory.CreateDirectory(dir);
   if((File.GetAttributes(dir)&FileAttributes.ReparsePoint)!=0)throw new Exception("Pasta redirecionada. Operação cancelada.");
  }
- static string[] Managed={"Xenon.exe","README.md","CHANGELOG.md","RELEASES.md","LICENSE"};
+ static string[] Managed={"Xenon.exe"};
  static void Unpack(string zip,string dir){
   var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);long size=0;
   using(var z=ZipFile.OpenRead(zip)){
@@ -72,7 +69,7 @@ partial class Xenon {
     string name=e.FullName.Replace('\\','/');
     var parts=name.Split('/');
     if(parts.Length!=1||!Managed.Contains(parts[0])||parts.Any(x=>!Regex.IsMatch(x,@"^[a-zA-Z0-9_+@-][a-zA-Z0-9_+. @()-]*$")||x.EndsWith(".")||x.EndsWith(" ")||Regex.IsMatch(x,@"^(CON|PRN|AUX|NUL|COM\d|LPT\d)(\.|$)",RegexOptions.IgnoreCase))||
-     !seen.Add(name)||seen.Count>20000||(size+=e.Length)>1500000000)throw new Exception("Conteúdo inválido no pacote.");
+     !seen.Add(name)||seen.Count>1||(size+=e.Length)>33554432)throw new Exception("Conteúdo inválido no pacote.");
     string file=Path.Combine(dir,name);Directory.CreateDirectory(Path.GetDirectoryName(file));e.ExtractToFile(file);
    }
   }
@@ -137,7 +134,7 @@ partial class Xenon {
   if(updating){if(!auto)MessageBox.Show("Consulta em andamento. Você já pode jogar.","XENON");return;}
   string repo="";
   try{repo=GetRepo();}catch{if(auto)return;}
-  if(auto&&repo=="")return;
+  if(auto&&File.Exists(OptOut))return;
   var c=new Canvas{Width=560,Height=375,Background=B("#101326")};
   var w=new Window{Title="XENON  •  Atualizações",Owner=this,Content=c,SizeToContent=SizeToContent.WidthAndHeight,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=c.Background};
   Txt(c,"Atualizações",24,18,24,white,true);Txt(c,"Instalado   "+Release,387,27,14,blue,true);
@@ -145,7 +142,12 @@ partial class Xenon {
   var notes=new TextBox{IsReadOnly=true,TextWrapping=TextWrapping.Wrap,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Width=512,Height=126,Background=B(card),Foreground=B(white),BorderThickness=new Thickness(0),Padding=new Thickness(10),FontSize=14};
   Pos(c,notes,24,98);
   var bar=new ProgressBar{Width=512,Height=6,Foreground=B(blue),Background=B(card),BorderThickness=new Thickness(0)};Pos(c,bar,24,236);
-  var input=new TextBox{Width=510,Height=30,FontSize=14,Padding=new Thickness(5),Text=repo,Background=B("#242840"),Foreground=B(white),BorderThickness=new Thickness(0),ToolTip="GitHub • usuário/repositório"};Pos(c,input,24,256);
+  var input=new CheckBox{Content="Verificar atualizações ao abrir o XENON",Foreground=B(white),FontSize=14,IsChecked=!File.Exists(OptOut)};
+  input.Click+=(sender,args)=>{
+   try{if(input.IsChecked==true)File.Delete(OptOut);else File.WriteAllText(OptOut,"off");}
+   catch(Exception ex){input.IsChecked=!File.Exists(OptOut);MessageBox.Show(ex.Message,"XENON");}
+  };
+  Pos(c,input,24,263);
   Button main=null,back=null,later=null;
   string job=null;string[] info=null;bool busy=false;
   Action<bool> lockUI=value=>{busy=value;main.IsEnabled=back.IsEnabled=later.IsEnabled=input.IsEnabled=!value;};
@@ -153,16 +155,16 @@ partial class Xenon {
    if(updating)return;updating=true;lockUI(true);
    try{
     if(info==null){
-     repo=Repo(input.Text);
-     if(!auto)File.WriteAllText(Channel,repo);
+
+
      msg.Text="Consultando o GitHub…";job=Job();
      var manifest=Path.Combine(job,"xenon.txt");
      await Fetch("https://github.com/"+repo+"/releases/latest/download/xenon.txt",manifest,65536,null);
      var m=ReadRelease(manifest);
      if(new Version(m[0])<=new Version(Release)){msg.Text="Seu XENON está atualizado.";return;}
      info=m;msg.Text="Disponível   "+m[0]+"   •   "+(long.Parse(m[2])/1048576.0).ToString("0.0")+" MB";
-     notes.Text=m[3];main.Content="Atualizar agora";input.IsReadOnly=true;
-     if(auto&&IsVisible&&!Playing()&&proc==null){lockUI(false);input.IsEnabled=false;updating=false;w.ShowDialog();}
+     notes.Text=m[3];main.Content="Atualizar agora";
+     if(auto&&IsVisible&&!Playing()&&proc==null&&w.Owner!=null){lockUI(false);updating=false;w.ShowDialog();}
     }else{
      if(Playing()||proc!=null)throw new Exception("Salve e feche o jogo antes de atualizar.");
      msg.Text="Baixando atualização…";var dest=Job();
@@ -171,7 +173,7 @@ partial class Xenon {
      msg.Text="Verificando o pacote…";await Task.Run(()=>VerifyPackage(dest));Handoff(dest,false);
     }
    }catch(Exception ex){msg.Text="Não foi possível concluir.";notes.Text=ex.Message;}
-   finally{updating=false;lockUI(false);if(info!=null)input.IsEnabled=false;
+   finally{updating=false;lockUI(false);if(info!=null)input.IsEnabled=true;
     else if(job!=null){try{File.Delete(Path.Combine(job,"xenon.txt"));Directory.Delete(job);}catch(IOException){}}
    }
   };
@@ -181,11 +183,10 @@ partial class Xenon {
    if(MessageBox.Show("Restaurar a versão anterior e reiniciar o XENON?","XENON",MessageBoxButton.YesNo)==MessageBoxResult.Yes)Handoff(Job(),true);
   });
   later=Btn(c,"Mais tarde",410,305,126,46,w.Close);
-  w.Closing+=(s,e)=>{if(busy&&!Application.Current.Dispatcher.HasShutdownStarted)e.Cancel=true;};
-  msg.Text=repo==""?"Canal de atualizações ainda não configurado":"Canal do GitHub   •   "+repo;
+  w.Closing+=(s,e)=>{if(busy&&w.IsVisible&&!Application.Current.Dispatcher.HasShutdownStarted)e.Cancel=true;};
+  msg.Text="GitHub   •   "+repo;
   var history=Path.Combine(Store,"historico.txt");
-  notes.Text=repo==""?"Quando o canal oficial estiver disponível, cole o link do repositório do XENON abaixo e clique em Verificar atualizações. Você pode jogar normalmente.":"A instalação é opcional. Os saves, controles, configurações e cache ficam na pasta atual.";
-  if(File.Exists(history))notes.Text+="\r\n\r\nHistórico\r\n"+File.ReadAllText(history);
+  notes.Text="Somente o launcher será atualizado. Salve e feche o jogo antes de instalar. A verificação usa o GitHub e você pode continuar jogando offline.";  if(File.Exists(history))notes.Text+="\r\n\r\nHistórico\r\n"+File.ReadAllText(history);
   if(auto)check();else w.ShowDialog();
  }
 }

@@ -4,9 +4,9 @@
 
 **Launcher experimental para GTA VI em PCs com Intel Xeon**
 
-Beta 0.7.6 · Windows x64 · Interface em português · Desenvolvido por **D4RKBYT3X**
+Beta 2 · VODKA 0.7.6 · Windows x64 · Interface em português · Desenvolvido por **D4RKBYT3X**
 
-[Baixar beta](https://github.com/D4RKBYT3X/D4RKBYT3X/releases/tag/v0.7.6-beta.1) · [Instalação](#instalação) · [Primeiro teste](#primeiro-teste) · [Histórico](CHANGELOG.md) · [Notas da beta](RELEASES.md)
+[Baixar beta](https://github.com/D4RKBYT3X/D4RKBYT3X/releases/tag/v0.7.6-beta.2) · [Instalação](#instalação) · [Primeiro teste](#primeiro-teste) · [Histórico](CHANGELOG.md) · [Notas da beta](RELEASES.md)
 
 </div>
 
@@ -25,7 +25,7 @@ O XENON reúne em uma interface as opções de vídeo, os controles e as métric
 | Vídeo | Resolução, perfil nativo e perfis DLSS em hardware compatível |
 | Controles | Referência de atalhos e acesso ao arquivo de mapeamento |
 | Armazenamento | Seleção da pasta de cache e separação dos dados da instalação |
-| Atualizações | Consulta opcional a um canal configurado, verificação de assinatura e restauração da versão anterior |
+| Atualizações | Consulta automática ao GitHub ao abrir, verificação de assinatura e restauração da versão anterior |
 
 ## Requisitos e limites
 
@@ -49,6 +49,16 @@ A máquina de referência usou Xeon E5-2680 v4, GeForce RTX 5060 e 32 GB de RAM.
 5. Abra `Xenon.exe` e use **Configurações → Executável do jogo → Alterar** para selecionar a instalação compatível. Confira o caminho do cache e clique em **Jogar**.
 
 Os arquivos `Xenon.xml`, `bindings.ini`, `Xenon.log`, `Dados` e `Cache` pertencem à instalação local. Não os envie em relatórios públicos. Se o launcher apresentar traços no lugar das métricas, aguarde uma amostra válida do motor.
+
+## Atualizações do launcher
+
+A **Beta 2** já consulta o canal oficial `D4RKBYT3X/D4RKBYT3X` ao abrir, se o motor estiver fechado. Em **Configurações → Verificar atualizações**, você pode consultar manualmente, desativar a consulta automática ou restaurar o launcher anterior após uma atualização. A consulta acessa o GitHub sem enviar saves, logs ou informações de hardware. É possível jogar offline.
+
+- **Primeira instalação** — Baixe [xenon.zip](https://github.com/D4RKBYT3X/D4RKBYT3X/releases/latest/download/xenon.zip) e extraia `Xenon.exe` ao lado do motor. Confira o hash na mesma release.
+- **Quem já tem a Beta 1 pública** — Feche o jogo. Em **Configurações → Verificar atualizações**, informe `D4RKBYT3X/D4RKBYT3X` uma vez e clique em **Verificar atualizações → Atualizar agora**. Se o Windows não conseguir conectar, use a instalação manual com o launcher fechado.
+- **Próximas versões** — A janela mostra as novidades e o tamanho. Escolha **Atualizar agora** ou **Mais tarde**. A instalação verifica a assinatura RSA do manifesto e o SHA-256 do ZIP, guarda o executável anterior em `Atualizacoes` e reinicia o XENON.
+
+O canal distribui apenas o launcher público. O VODKA, as bibliotecas gráficas, os controles, os saves e o cache permanecem separados. A versão experimental de desenvolvimento com motor integrado ao pacote usa outro formato e deve ficar separada.
 
 ## Primeiro teste
 
@@ -79,7 +89,7 @@ O resultado é `dist/Xenon.exe`. O código da interface e a arte vetorial estão
 
 Todos os créditos pelo VODKA pertencem ao desenvolvedor original **skuza** e aos respectivos colaboradores. Agradecemos pela publicação do código-fonte e pelo trabalho que tornou estes testes possíveis.
 
-O código próprio do XENON é distribuído por D4RKBYT3X sob a [GNU GPL versão 3 ou posterior](LICENSE), sem garantia. O código correspondente à beta e o script de compilação estão na [tag da versão](https://github.com/D4RKBYT3X/D4RKBYT3X/tree/v0.7.6-beta.1).
+O código próprio do XENON é distribuído por D4RKBYT3X sob a [GNU GPL versão 3 ou posterior](LICENSE), sem garantia. O código correspondente à beta e o script de compilação estão na [tag da versão](https://github.com/D4RKBYT3X/D4RKBYT3X/tree/v0.7.6-beta.2).
 
 O VODKA declara [GPL-3.0-or-later](https://github.com/skuza-oss/vodka/blob/v0.7.6/README.md#license-and-credits). Consulte também a [licença original](https://github.com/skuza-oss/vodka/blob/v0.7.6/LICENSE). Cada dependência conserva suas condições próprias.
 

@@ -186,7 +186,7 @@ partial class Xenon:Window {
  if(proc!=null)Title="XENON   •   "+time;
  }
  void BeginTime(){lock(gate){sampleAt=0;}start=Stamp(proc);RefreshTime();clock.Start();}
- void EndTime(){attached=false;clock.Stop();Title="XENON 0.7.6 Beta";closingGame=false;}
+ void EndTime(){attached=false;clock.Stop();Title="XENON 0.7.6 Beta 2";closingGame=false;}
  static bool IsGame(Process child){
  try{return new[]{"vodka.exe","vodka-gotas.exe","vodka-chuva.exe"}.Any(n=>string.Equals(child.MainModule.FileName,Local(n),StringComparison.OrdinalIgnoreCase));}catch{return false;}
  }
@@ -377,7 +377,7 @@ partial class Xenon:Window {
  string Hardware(){
  try{return Regex.Replace(Query("Win32_Processor","Name").Replace("(R)","").Split('@')[0].Replace(" CPU "," "),@"\s+"," ").Trim()+"  •  "+Query("Win32_VideoController","Name")+"  •  "+Math.Round(Convert.ToDouble(Query("Win32_ComputerSystem","TotalPhysicalMemory"))/1073741824)+" GB RAM";}catch{return "Hardware indisponível";}}
  Xenon(bool test){
- testing=test;Title="XENON 0.7.6 Beta";WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.CanMinimize;WindowStartupLocation=WindowStartupLocation.CenterScreen;
+ testing=test;Title="XENON 0.7.6 Beta 2";WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.CanMinimize;WindowStartupLocation=WindowStartupLocation.CenterScreen;
  double scale=Math.Min(1,Math.Min(SystemParameters.WorkArea.Width/1000,(SystemParameters.WorkArea.Height-10)/730));Width=1000*scale;Height=730*scale;
  Content=new Viewbox{Child=screen};Background=B("#0C0E1B");
  try{if(File.Exists(ini))using(var f=File.OpenRead(ini))p=(Prefs)xml.Deserialize(f);}catch{p=defaults();}
@@ -398,7 +398,7 @@ partial class Xenon:Window {
  credit.Measure(new Size(double.PositiveInfinity,30));
  var alias=Txt(screen,"D4RKBYT3X",550+credit.DesiredSize.Width,681,14,blue,true);
  alias.Foreground=Grad("#58D9FF","#BA85FF");
- Txt(screen,"BETA 0.7.6",873,682,13,blue,true);
+ Txt(screen,"0.7.6 B2",873,682,13,blue,true);
  clock.Tick+=(s,e)=>RefreshTime();
  if(!testing){Loaded+=(s,e)=>{if(!Environment.GetCommandLineArgs().Contains("--updated")&&!Playing())Updates(true);};AttachSession();Activated+=(s,e)=>{if(proc==null){AttachSession();if(proc!=null)ShowPage(0);}};}
  ShowPage(0);
@@ -481,5 +481,5 @@ partial class Xenon:Window {
  File.WriteAllLines("teste-xenon.txt",rows);
  }
  [STAThread] static void Main(string[] args){
- bool test=args.Contains("--test");try{if(args.Length==2&&(args[0]=="--apply"||args[0]=="--restore")){Helper(args);return;}var app=new Application();var win=new Xenon(test);if(test){win.Check();return;}app.Run(win);}catch(Exception ex){if(test)File.WriteAllText("falha-xenon.txt",ex.ToString());else MessageBox.Show(ex.Message,"XENON");Environment.ExitCode=1;}}
+ bool test=args.Contains("--test");try{if(args.Length==2&&(args[0]=="--apply"||args[0]=="--restore")){Helper(args);return;}var app=new Application{ShutdownMode=ShutdownMode.OnMainWindowClose};var win=new Xenon(test);if(test){win.Check();return;}app.Run(win);}catch(Exception ex){if(test)File.WriteAllText("falha-xenon.txt",ex.ToString());else MessageBox.Show(ex.Message,"XENON");Environment.ExitCode=1;}}
 }
