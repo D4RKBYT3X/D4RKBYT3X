@@ -1,0 +1,86 @@
+<div align="center">
+
+# XENON
+
+**Launcher experimental para GTA VI em PCs com Intel Xeon**
+
+Beta 0.7.6 · Windows x64 · Interface em português · Desenvolvido por **D4RKBYT3X**
+
+[Baixar beta](https://github.com/D4RKBYT3X/D4RKBYT3X/releases/tag/v0.7.6-beta.1) · [Instalação](#instalação) · [Primeiro teste](#primeiro-teste) · [Histórico](CHANGELOG.md) · [Notas da beta](RELEASES.md)
+
+</div>
+
+---
+
+O XENON reúne em uma interface as opções de vídeo, os controles e as métricas do VODKA. O projeto nasceu para investigar quedas de desempenho em processadores Intel Xeon E5 v3 e v4, especialmente ao dirigir em áreas movimentadas. A ideia é facilitar testes comparáveis e preservar uma configuração que já funciona.
+
+> **Beta experimental.** Este projeto independente usa o VODKA como motor externo. O jogo, os arquivos da Rockstar Games, os saves, os shaders do motor e as bibliotecas de terceiros não fazem parte da distribuição. Use apenas arquivos que você tenha autorização para utilizar.
+
+## O que o launcher oferece
+
+| Área | Recursos |
+| --- | --- |
+| Início | Seleção de perfil e meta de quadros, início do jogo e solicitação de saída com confirmação |
+| Desempenho | FPS e tempo por quadro informados pelo motor, além da duração da sessão |
+| Vídeo | Resolução, perfil nativo e perfis DLSS em hardware compatível |
+| Controles | Referência de atalhos e acesso ao arquivo de mapeamento |
+| Armazenamento | Seleção da pasta de cache e separação dos dados da instalação |
+| Atualizações | Consulta opcional a um canal configurado, verificação de assinatura e restauração da versão anterior |
+
+## Requisitos e limites
+
+| Componente | Referência |
+| --- | --- |
+| Sistema | Windows 10 ou 11 x64 e .NET Framework 4.8 para o launcher |
+| CPU | x86-64-v3 com AVX2. Confirme o modelo específico do Xeon |
+| GPU | Direct3D 12 com Shader Model 6.6, barreiras aprimoradas, Resource Binding Tier 3 e ondas de 32 pistas |
+| Motor | VODKA 0.7.6, perfil Series S, com Direct3D 12 Agility SDK 1.620.2 |
+| Recursos opcionais | DLSS requer GPU compatível e biblioteca própria. A geração de quadros exige suporte adicional |
+| Armazenamento | Pasta local com permissão de escrita e espaço livre para cache e backups |
+
+A máquina de referência usou Xeon E5-2680 v4, GeForce RTX 5060 e 32 GB de RAM. Essa configuração é um exemplo de teste. Ainda não há mínimo de RAM validado pelo XENON nem resultados suficientes para generalizar o desempenho para os Xeon v3. Consulte os [requisitos do VODKA](https://github.com/skuza-oss/vodka/blob/v0.7.6/README.md#requirements).
+
+## Instalação
+
+1. Faça uma cópia de segurança dos seus saves e use uma pasta de teste separada.
+2. Prepare o [VODKA 0.7.6](https://github.com/skuza-oss/vodka/releases/tag/v0.7.6) seguindo as instruções do projeto original. Verifique a instalação do motor antes de adicionar o launcher.
+3. Baixe o pacote do XENON na seção **Releases** deste repositório ou [compile o código](#compilação). Compare o SHA-256 do ZIP com o arquivo de verificação da mesma versão usando `Get-FileHash`.
+4. Coloque `Xenon.exe` ao lado de `vodka.exe`. Mantenha `shader-replace` e `D3D12/D3D12Core.dll` na pasta do motor. Para usar DLSS, o launcher procura `DLSS-Teste/nvngx_dlss.dll`. Sem essa biblioteca, escolha **Nativo**.
+5. Abra `Xenon.exe` e use **Configurações → Executável do jogo → Alterar** para selecionar a instalação compatível. Confira o caminho do cache e clique em **Jogar**.
+
+Os arquivos `Xenon.xml`, `bindings.ini`, `Xenon.log`, `Dados` e `Cache` pertencem à instalação local. Não os envie em relatórios públicos. Se o launcher apresentar traços no lugar das métricas, aguarde uma amostra válida do motor.
+
+## Primeiro teste
+
+Comece em **1920 × 1080**, com **30 FPS** e **Equilibrado** se houver DLSS. Essa meta equivale a cerca de 33,3 ms por quadro. Um limite configurado não garante a taxa medida. Para comparar o desempenho real, deixe a geração de quadros desligada.
+
+Depois do aquecimento do cache, percorra a mesma rota por um minuto, observe o tempo por quadro e o 1% low e repita alterando uma única opção. Inclua um trecho com tráfego. Uma cena parada pode esconder quedas que aparecem em movimento.
+
+| Tecla | Durante a partida |
+| --- | --- |
+| F6 | Travar ou liberar o cursor |
+| F8 | Alternar a centralização da câmera do veículo |
+| F9 | Consultar desempenho e memória |
+| F10 | Abrir configurações e controles do VODKA |
+
+## Compilação
+
+No Windows, com o compilador do .NET Framework e as bibliotecas WPF instalados, abra o PowerShell na raiz do código e execute:
+
+```powershell
+.\build.ps1
+```
+
+O resultado é `dist/Xenon.exe`. O código da interface e a arte vetorial estão em `src/Launcher.cs`. O verificador de atualizações fica em `src/Updates.cs`. O build não exige o jogo nem baixa dependências.
+
+## Créditos e licença
+
+**XENON** é desenvolvido por **D4RKBYT3X**. O código-fonte do [VODKA](https://github.com/skuza-oss/vodka) serviu de referência técnica para a implementação voltada à plataforma Intel Xeon. O launcher inicia o motor em um processo separado e configura suas opções.
+
+Todos os créditos pelo VODKA pertencem ao desenvolvedor original **skuza** e aos respectivos colaboradores. Agradecemos pela publicação do código-fonte e pelo trabalho que tornou estes testes possíveis.
+
+O código próprio do XENON é distribuído por D4RKBYT3X sob a [GNU GPL versão 3 ou posterior](LICENSE), sem garantia. O código correspondente à beta e o script de compilação estão na [tag da versão](https://github.com/D4RKBYT3X/D4RKBYT3X/tree/v0.7.6-beta.1).
+
+O VODKA declara [GPL-3.0-or-later](https://github.com/skuza-oss/vodka/blob/v0.7.6/README.md#license-and-credits). Consulte também a [licença original](https://github.com/skuza-oss/vodka/blob/v0.7.6/LICENSE). Cada dependência conserva suas condições próprias.
+
+Projeto independente, sem vínculo oficial com Rockstar Games, Take-Two, Intel ou NVIDIA. As marcas pertencem aos respectivos titulares.
