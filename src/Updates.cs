@@ -16,7 +16,7 @@ using System.Collections.Generic;
 using Path=System.IO.Path;
 
 partial class Xenon {
- const string Release="0.7.6.2", PublicKey=@"<RSAKeyValue><Modulus>sy2i28cZpNvq5jufliTSOqUN4c2Y1/9CtatTpEH3KDbzFtRiu83xwqb0Iv1IqFb29wctNGpjB6RmMMgNR+tjL9DwXQCqGE0Yarc8LJ7kUV6zmqn+fjZzdGVCbTuUM6t5Mri7ORRCGJWjkt+JqENPMY0k/U7I0Q27hprfB3GAyUwBezhmQAkh7zUT6KCWX8TIHUR8JISUd372yi/qpTt8N/CozD1KFfF1lf2aPw2vrqQK1UeMaggGeqta4RhU+Chd4OUvjxmTbSFf1nMAAM+Zg/1LhJHoYUPOx3Zw2CGp3XJf3H3btSnhWGpup2V7C2Cm8SB9KOwLD1W23MYY/wRsQOy4YYRwfA4Ez17OUuhttJp1xFvRHmJQK90klliUiqqwaKPBMnjF+O6deDprtGdEFMjmIZFhHZKJQLZRXuzWtYqJsD6xuXC9SkESzU7ika6Nlidtl2ZK1UT5JFRj/CEYdK4WkQHlFlHh8I+WJPieaetQtsIC6PdJCljYG9HTNnsF</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
+ const string Release="0.7.7", PublicKey=@"<RSAKeyValue><Modulus>sy2i28cZpNvq5jufliTSOqUN4c2Y1/9CtatTpEH3KDbzFtRiu83xwqb0Iv1IqFb29wctNGpjB6RmMMgNR+tjL9DwXQCqGE0Yarc8LJ7kUV6zmqn+fjZzdGVCbTuUM6t5Mri7ORRCGJWjkt+JqENPMY0k/U7I0Q27hprfB3GAyUwBezhmQAkh7zUT6KCWX8TIHUR8JISUd372yi/qpTt8N/CozD1KFfF1lf2aPw2vrqQK1UeMaggGeqta4RhU+Chd4OUvjxmTbSFf1nMAAM+Zg/1LhJHoYUPOx3Zw2CGp3XJf3H3btSnhWGpup2V7C2Cm8SB9KOwLD1W23MYY/wRsQOy4YYRwfA4Ez17OUuhttJp1xFvRHmJQK90klliUiqqwaKPBMnjF+O6deDprtGdEFMjmIZFhHZKJQLZRXuzWtYqJsD6xuXC9SkESzU7ika6Nlidtl2ZK1UT5JFRj/CEYdK4WkQHlFlHh8I+WJPieaetQtsIC6PdJCljYG9HTNnsF</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
  static string ExeName=Path.GetFileName(typeof(Xenon).Assembly.Location);
  const string Official="D4RKBYT3X/D4RKBYT3X";
  static string Store=Local("Atualizacoes");

@@ -4,9 +4,9 @@
 
 **Launcher experimental para GTA VI em PCs com Intel Xeon**
 
-Beta 2 · VODKA 0.7.6 · Windows x64 · Interface em português · Desenvolvido por **D4RKBYT3X**
+XENON 0.7.7 · VODKA 0.7.6 · Windows x64 · Interface em português · Desenvolvido por **D4RKBYT3X**
 
-[Baixar beta](https://github.com/D4RKBYT3X/D4RKBYT3X/releases/tag/v0.7.6-beta.2) · [Instalação](#instalação) · [Primeiro teste](#primeiro-teste) · [Histórico](CHANGELOG.md) · [Notas da beta](RELEASES.md)
+[Baixar XENON](https://github.com/D4RKBYT3X/D4RKBYT3X/releases/tag/v0.7.7) · [Instalação](#instalação) · [Primeiro teste](#primeiro-teste) · [Histórico](CHANGELOG.md) · [Notas da versão](RELEASES.md)
 
 </div>
 
@@ -14,7 +14,7 @@ Beta 2 · VODKA 0.7.6 · Windows x64 · Interface em português · Desenvolvido 
 
 O XENON reúne em uma interface as opções de vídeo, os controles e as métricas do VODKA. O projeto nasceu para investigar quedas de desempenho em processadores Intel Xeon E5 v3 e v4, especialmente ao dirigir em áreas movimentadas. A ideia é facilitar testes comparáveis e preservar uma configuração que já funciona.
 
-> **Beta experimental.** Este projeto independente usa o VODKA como motor externo. O jogo, os arquivos da Rockstar Games, os saves, os shaders do motor e as bibliotecas de terceiros não fazem parte da distribuição. Use apenas arquivos que você tenha autorização para utilizar.
+> **Compatibilidade.** Este projeto independente usa o VODKA como motor externo. O jogo, os arquivos da Rockstar Games, os saves, os shaders do motor e as bibliotecas de terceiros não fazem parte da distribuição. Use apenas arquivos que você tenha autorização para utilizar.
 
 ## O que o launcher oferece
 
@@ -52,13 +52,21 @@ Os arquivos `Xenon.xml`, `bindings.ini`, `Xenon.log`, `Dados` e `Cache` pertence
 
 ## Atualizações do launcher
 
-A **Beta 2** já consulta o canal oficial `D4RKBYT3X/D4RKBYT3X` ao abrir, se o motor estiver fechado. Em **Configurações → Verificar atualizações**, você pode consultar manualmente, desativar a consulta automática ou restaurar o launcher anterior após uma atualização. A consulta acessa o GitHub sem enviar saves, logs ou informações de hardware. É possível jogar offline.
+O **XENON 0.7.7** consulta o canal oficial `D4RKBYT3X/D4RKBYT3X` ao abrir, se o motor estiver fechado. Em **Configurações → Verificar atualizações**, você pode consultar manualmente, desativar a consulta automática ou restaurar o launcher anterior após uma atualização. A consulta acessa o GitHub sem enviar saves, logs ou informações de hardware. É possível jogar offline.
 
 - **Primeira instalação** — Baixe [xenon.zip](https://github.com/D4RKBYT3X/D4RKBYT3X/releases/latest/download/xenon.zip) e extraia `Xenon.exe` ao lado do motor. Confira o hash na mesma release.
-- **Quem já tem a Beta 1 pública** — Feche o jogo. Em **Configurações → Verificar atualizações**, informe `D4RKBYT3X/D4RKBYT3X` uma vez e clique em **Verificar atualizações → Atualizar agora**. Se o Windows não conseguir conectar, use a instalação manual com o launcher fechado.
+- **Quem instalou a primeira versão pública** — Feche o jogo. Em **Configurações → Verificar atualizações**, informe `D4RKBYT3X/D4RKBYT3X` uma vez e clique em **Verificar atualizações → Atualizar agora**. Se o Windows não conseguir conectar, use a instalação manual com o launcher fechado.
 - **Próximas versões** — A janela mostra as novidades e o tamanho. Escolha **Atualizar agora** ou **Mais tarde**. A instalação verifica a assinatura RSA do manifesto e o SHA-256 do ZIP, guarda o executável anterior em `Atualizacoes` e reinicia o XENON.
 
 O canal distribui apenas o launcher público. O VODKA, as bibliotecas gráficas, os controles, os saves e o cache permanecem separados. A versão experimental de desenvolvimento com motor integrado ao pacote usa outro formato e deve ficar separada.
+
+## Monitoramento e memória
+
+A tela inicial consulta os sensores da primeira GPU NVIDIA a cada três segundos enquanto está visível. A VRAM da placa inclui outros programas. O F9 do motor mede o uso do jogo. Sem NVML compatível, o launcher continua funcionando sem esses sensores.
+
+O P99 mostra o tempo abaixo do qual ficaram 99% dos quadros no intervalo recente informado pelo motor. Valores altos podem indicar picos mesmo quando a média está próxima de 30 FPS. O indicador aparece quando há uma amostra recente.
+
+Em **Configurações → Orçamento de VRAM**, comece em Automático. Os valores de 6,2 e 6,5 GiB passam 6342 e 6656 MiB ao VODKA na próxima partida. O motor considera também o orçamento do Windows e reserva uma margem. Não há garantia de FPS ou limite rígido de uso. Compare sempre a mesma rota.
 
 ## Primeiro teste
 
@@ -89,7 +97,7 @@ O resultado é `dist/Xenon.exe`. O código da interface e a arte vetorial estão
 
 Todos os créditos pelo VODKA pertencem ao desenvolvedor original **skuza** e aos respectivos colaboradores. Agradecemos pela publicação do código-fonte e pelo trabalho que tornou estes testes possíveis.
 
-O código próprio do XENON é distribuído por D4RKBYT3X sob a [GNU GPL versão 3 ou posterior](LICENSE), sem garantia. O código correspondente à beta e o script de compilação estão na [tag da versão](https://github.com/D4RKBYT3X/D4RKBYT3X/tree/v0.7.6-beta.2).
+O código próprio do XENON é distribuído por D4RKBYT3X sob a [GNU GPL versão 3 ou posterior](LICENSE), sem garantia. O código correspondente à versão e o script de compilação estão na [tag da versão](https://github.com/D4RKBYT3X/D4RKBYT3X/tree/v0.7.7).
 
 O VODKA declara [GPL-3.0-or-later](https://github.com/skuza-oss/vodka/blob/v0.7.6/README.md#license-and-credits). Consulte também a [licença original](https://github.com/skuza-oss/vodka/blob/v0.7.6/LICENSE). Cada dependência conserva suas condições próprias.
 

@@ -1,5 +1,12 @@
 # Histórico do XENON
 
+## 0.7.7 · Monitoramento e memória
+
+- Painel NVIDIA com uso da GPU, temperatura e VRAM da placa.
+- Exibição do P99 com dados do motor e escrita agrupada no registro.
+- Opções de orçamento de VRAM. O perfil padrão segue o orçamento automático.
+- Identificação da versão do XENON separada da versão do VODKA.
+
 ## 0.7.6-beta.2 · Canal oficial de atualização
 
 - Consulta automática ao iniciar, com opção de desativar e verificação manual.

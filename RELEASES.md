@@ -1,10 +1,12 @@
-# XENON 0.7.6 Beta 2 · Windows x64
+# XENON 0.7.7 · Windows x64
 
-A consulta automática ao canal oficial do GitHub vem ativada. A instalação depende da sua confirmação. Esta versão continua experimental. O número interno do atualizador é `0.7.6.2`.
+- Uso da GPU, temperatura e memória total em uso na primeira placa NVIDIA compatível.
+- P99 do tempo por quadro para acompanhar variações de fluidez.
+- Orçamento de VRAM automático ou ajustável para 6,2 e 6,5 GiB, sem alterar as opções de textura.
+- Escrita do registro em blocos para reduzir operações de disco. Os últimos segundos podem ficar fora do arquivo se o processo for interrompido.
 
-- **Instalação nova** — Baixe `xenon.zip`, confira `SHA256SUMS.txt` e extraia `Xenon.exe` na pasta do VODKA 0.7.6.
-- **Beta 1 pública** — Nas configurações de atualização, informe `D4RKBYT3X/D4RKBYT3X` e confirme a atualização. Como alternativa, faça a troca manual com o launcher fechado.
-- **Arquivos técnicos** — `xenon.txt` é o manifesto assinado usado pelo launcher. Não precisa ser baixado manualmente.
-- **Recuperação** — Em Configurações → Verificar atualizações, escolha Restaurar anterior. Preserve a pasta `Atualizacoes`.
+**Instalação** — Use Configurações → Verificar atualizações ou extraia `Xenon.exe` do arquivo `xenon.zip` na pasta do motor com o launcher fechado. Consulte `SHA256SUMS.txt` para verificar o download.
 
-O ZIP contém apenas o launcher. [Código correspondente e licença GPL-3.0-or-later](https://github.com/D4RKBYT3X/D4RKBYT3X/tree/v0.7.6-beta.2) · [Instalação e requisitos](https://github.com/D4RKBYT3X/D4RKBYT3X/blob/v0.7.6-beta.2/README.md) · [VODKA 0.7.6, de skuza e colaboradores](https://github.com/skuza-oss/vodka/releases/tag/v0.7.6).
+A atualização inclui somente o launcher. O motor externo continua na versão 0.7.6. A disponibilidade dos sensores depende do driver. Os resultados de desempenho variam por máquina e cenário.
+
+[Guia de uso](https://github.com/D4RKBYT3X/D4RKBYT3X/blob/v0.7.7/README.md) · [Código-fonte GPL-3.0-or-later](https://github.com/D4RKBYT3X/D4RKBYT3X/tree/v0.7.7) · [VODKA, de skuza e colaboradores](https://github.com/skuza-oss/vodka/releases/tag/v0.7.6)

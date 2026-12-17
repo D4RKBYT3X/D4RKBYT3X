@@ -24,7 +24,7 @@ using Brush=System.Windows.Media.Brush;
 
 public class Prefs {
  public string Game="",Profile="Equilibrado",Res="1920x1080",Rain="Original",Rate="30";
- public string Timing="Padrão";
+ public string Timing="Padrão", Vram="Automático";
  [XmlElement("Cache")] public string CacheSetting="Cache";
  [XmlIgnore] public string Cache {
   get {return string.IsNullOrWhiteSpace(CacheSetting)||CacheSetting=="Cache"?DefaultCache:CacheSetting;}
@@ -122,7 +122,49 @@ partial class Xenon:Window {
  string fps="—",ms="—"; long sampleAt;
  static readonly Regex sample=new Regex(@"larp_gpu::host:\s+([0-9]{1,5}(?:\.[0-9]+)?) fps,\s*([0-9]{1,6}(?:\.[0-9]+)?) ms/frame",RegexOptions.CultureInvariant);
  static readonly Regex ansi=new Regex(@"\x1B\[[0-9;]*m");
+ TextBlock gpuLine,vramLine,frameTail;
+ string gpuStatus="GPU —    •    — °C",gpuMem="VRAM da placa   —";
+ long tailAt;string tail="";
+ static readonly Regex frameStats=new Regex(@"times between presents over \d+ frames:.*?99th ([\d.]+), longest");
+ static class Nvidia {
+  [StructLayout(LayoutKind.Sequential)] struct Util { public uint gpu,mem; }
+  [StructLayout(LayoutKind.Sequential)] struct Memory { public ulong total,free,used; }
+  [DllImport("nvml.dll",CallingConvention=CallingConvention.Cdecl),DefaultDllImportSearchPaths(DllImportSearchPath.System32)] static extern int nvmlInit_v2();
+  [DllImport("nvml.dll",CallingConvention=CallingConvention.Cdecl),DefaultDllImportSearchPaths(DllImportSearchPath.System32)] static extern int nvmlDeviceGetHandleByIndex_v2(uint i,out IntPtr h);
+  [DllImport("nvml.dll",CallingConvention=CallingConvention.Cdecl),DefaultDllImportSearchPaths(DllImportSearchPath.System32)] static extern int nvmlDeviceGetTemperature(IntPtr h,uint sensor,out uint temp);
+  [DllImport("nvml.dll",CallingConvention=CallingConvention.Cdecl),DefaultDllImportSearchPaths(DllImportSearchPath.System32)] static extern int nvmlDeviceGetUtilizationRates(IntPtr h,out Util u);
+  [DllImport("nvml.dll",CallingConvention=CallingConvention.Cdecl),DefaultDllImportSearchPaths(DllImportSearchPath.System32)] static extern int nvmlDeviceGetMemoryInfo(IntPtr h,out Memory m);
+  static IntPtr handle;static bool initialized;
+  public static string[] Read(){
+   try{
+    if(!initialized){initialized=true;if(nvmlInit_v2()!=0||nvmlDeviceGetHandleByIndex_v2(0,out handle)!=0)handle=IntPtr.Zero;}
+    if(handle!=IntPtr.Zero){
+     Util u;uint temp;Memory m;
+     var gpu=nvmlDeviceGetUtilizationRates(handle,out u)==0?u.gpu+"%":"—";
+     var heat=nvmlDeviceGetTemperature(handle,0,out temp)==0?temp+" °C":"—";
+     var mem=nvmlDeviceGetMemoryInfo(handle,out m)==0?string.Format("{0:F1} / {1:F1} GiB",m.used/1073741824.0,m.total/1073741824.0):"—";
+     return new[]{"GPU "+gpu+"     •     "+heat,"VRAM da placa   "+mem};
+    }
+   }catch(Exception){handle=IntPtr.Zero;}
+   return new[]{"Sensores indisponíveis","F9   •   Desempenho do jogo"};
+  }
+ }
+ bool readingGpu;
+ async void PollGpu(){
+  if(readingGpu||page!=0||WindowState==WindowState.Minimized||!IsVisible)return;
+  readingGpu=true;
+  try{
+   var values=await Task.Run(()=>Nvidia.Read());
+   gpuStatus=values[0];gpuMem=values[1];
+   if(gpuLine!=null){gpuLine.Text=gpuStatus;vramLine.Text=gpuMem;}
+  }finally{readingGpu=false;}
+ }
  void ReadSample(string line){
+ if(line.Contains("times between presents over")){
+  var q=frameStats.Match(ansi.Replace(line,""));
+  if(q.Success)lock(gate){tail=q.Groups[1].Value;tailAt=Stopwatch.GetTimestamp();}
+  return;
+ }
  if(!line.Contains(" ms/frame"))return;
  line=ansi.Replace(line,"");
  var match=sample.Match(line);if(!match.Success)return;
@@ -180,13 +222,14 @@ partial class Xenon:Window {
  return Math.Max(0,(end.Ticks-t)/TimeSpan.TicksPerSecond);
  }
  void RefreshTime(){
+ if(frameTail!=null)lock(gate){frameTail.Text=proc!=null&&tailAt!=0&&Stopwatch.GetTimestamp()-tailAt<12L*Stopwatch.Frequency?"P99   •   "+tail+" ms":"Alterações salvas automaticamente";}
  long seconds=proc==null?0:Elapsed(proc,start);string time=FormatTime(seconds);
  if(proc!=null&&!FromWindow()&&attached&&seconds%2==0)ReadRecent();
  UpdateMetrics(seconds);
  if(proc!=null)Title="XENON   •   "+time;
  }
- void BeginTime(){lock(gate){sampleAt=0;}start=Stamp(proc);RefreshTime();clock.Start();}
- void EndTime(){attached=false;clock.Stop();Title="XENON 0.7.6 Beta 2";closingGame=false;}
+ void BeginTime(){lock(gate){sampleAt=0;tailAt=0;}start=Stamp(proc);RefreshTime();clock.Start();}
+ void EndTime(){attached=false;clock.Stop();Title="XENON 0.7.7";closingGame=false;}
  static bool IsGame(Process child){
  try{return new[]{"vodka.exe","vodka-gotas.exe","vodka-chuva.exe"}.Any(n=>string.Equals(child.MainModule.FileName,Local(n),StringComparison.OrdinalIgnoreCase));}catch{return false;}
  }
@@ -217,7 +260,7 @@ partial class Xenon:Window {
  Box(body,32,6,936,294,Grad("#11152F","#64406E"),16);
  var photo=Box(body,444,6,524,294,new ImageBrush(art){Stretch=Stretch.UniformToFill,AlignmentY=AlignmentY.Top},16);
  var fade=Grad("#00000000","#FF000000");fade.GradientStops.Add(new GradientStop(Colors.Black,.32));photo.OpacityMask=fade;
- Txt(body,"VODKA  0.7.6    /    BETA",62,33,12,blue,true);
+ Txt(body,"VODKA  0.7.6    /    PT-BR",62,33,12,blue,true);
  var title=Txt(body,"Grand Theft Auto VI",60,64,43,white,true);title.FontFamily=new FontFamily("Segoe UI Semibold");
  Txt(body,p.Res.Replace("x"," × ")+"     •     "+RateLabel()+"     •     "+(Real60()?"DLSS Desempenho":p.Profile=="Inicial"?"Series S":p.Profile=="Nativo"?"TAAU":"DLSS "+p.Profile),64,136,16,dim);
  play=Btn(body,proc==null?"▶   Jogar":"Em execução",64,202,168,60,Launch,true);
@@ -228,10 +271,15 @@ partial class Xenon:Window {
  if(proc==null)exitButton.Foreground=B("#D8B6D1");
  Btn(body,"Configurar",433,202,114,60,()=>ShowPage(1)).Background=B("#ED282A49");
  Txt(body,"Configuração rápida",32,320,20,white,true);
- Txt(body,"Alterações salvas automaticamente",706,326,14,dim);
+
  Option(32,364,300,"Perfil gráfico",p.Profile,new[]{"60 sem FG","Desempenho","Equilibrado","Qualidade","Nativo","Inicial"},ChooseProfile);
  Option(350,364,300,"Meta de quadros",RateLabel(),RateChoices,ChooseRate);
- Box(body,668,364,300,96,B(card));Txt(body,"Beta experimental",684,376,14,blue,true);Txt(body,"VODKA 0.7.6 • DLSS",684,401,17,white,true);Txt(body,(Balanced60()||Real60())?"Sem geração • meta de 16,67 ms":Generated()?"30 FPS de base • meta de "+(30*Multiplier())+" FPS":"Saves na pasta Dados",684,427,14,dim);
+ Box(body,668,364,300,96,B(card));
+ Txt(body,"Placa de vídeo",684,375,14,blue,true);
+ gpuLine=Txt(body,gpuStatus,684,398,17,white,true);
+ vramLine=Txt(body,gpuMem,684,427,14,dim);
+ gpuLine.ToolTip=vramLine.ToolTip="Primeira GPU NVIDIA • VRAM total em uso por todos os programas";
+ frameTail=Txt(body,"",704,325,14,blue,true);
  fpsText=Metric(32,Generated()?"FPS BASE • SEM GERAÇÃO":"TAXA DE QUADROS","fps",true);
  msText=Metric(345,"TEMPO POR QUADRO","ms",false);
  sessionText=Metric(658,"SESSÃO","",false);RefreshTime();
@@ -246,6 +294,7 @@ partial class Xenon:Window {
  item.Click+=(a,z)=>{try{set(chosen);Save();ShowPage(page);}catch(Exception err){MessageBox.Show(err.Message);}};menu.Items.Add(item);}b.ContextMenu=menu;menu.IsOpen=true;};
  }
 
+ string CacheLabel(){return string.Equals(p.Cache,Local("Cache"),StringComparison.OrdinalIgnoreCase)?"Cache (pasta do XENON)":p.Cache;}
  void Settings(){ Btn(body,"Verificar atualizações",757,0,211,40,()=>Updates(false));
  Txt(body,"Configurações",32,4,28,white,true);
  Option(32,57,300,"Resolução",p.Res,new[]{"1280x720","1920x1080","2560x1440"},v=>p.Res=v);
@@ -254,13 +303,14 @@ partial class Xenon:Window {
  Txt(body,"Equilibrado a 60 FPS usa DLSS a 58%, visão a 40%, trânsito e pedestres a 50% e texturas um nível abaixo.",34,168,14,dim);
  PathRow(207,"Executável do jogo",p.Game,()=>{
  var d=new Microsoft.Win32.OpenFileDialog{Filter="Jogo|"+gameName,FileName=gameName};if(d.ShowDialog()==true){p.Game=d.FileName;Save();ShowPage(1);}});
- PathRow(306,"Cache do VODKA",p.Cache,()=>{
+ PathRow(306,"Cache do VODKA",CacheLabel(),()=>{
  using(var d=new System.Windows.Forms.FolderBrowserDialog{Description="Escolha uma pasta exclusiva para o cache",SelectedPath=p.Cache})if(d.ShowDialog()==System.Windows.Forms.DialogResult.OK){p.Cache=d.SelectedPath;Save();ShowPage(1);}});
  Txt(body,"Mudar a pasta pode exigir nova compilação de shaders. Os saves e o cache do DirectX ficam onde estão.",34,406,14,dim);
- Btn(body,"Restaurar padrão",32,451,174,46,()=>{if(MessageBox.Show("Restaurar as preferências do XENON? Os saves serão mantidos.","XENON",MessageBoxButton.YesNo)==MessageBoxResult.Yes){p=defaults();Save();ShowPage(1);}});
- Btn(body,"Voltar ao início",794,451,174,46,()=>ShowPage(0));
- Option(340,442,320,"Teste de fluidez • próxima partida",p.Timing,new[]{"Padrão","Listas maiores primeiro","Reflex desligado"},v=>p.Timing=v);
- Txt(body,"Compare os modos no mesmo percurso a 30 FPS. Cada teste altera uma opção por vez.",34,552,14,dim);
+ Btn(body,"Restaurar padrão",32,467,174,46,()=>{if(MessageBox.Show("Restaurar as preferências do XENON? Os saves serão mantidos.","XENON",MessageBoxButton.YesNo)==MessageBoxResult.Yes){p=defaults();Save();ShowPage(1);}});
+ Btn(body,"Voltar ao início",794,467,174,46,()=>ShowPage(0));
+ Option(222,442,270,"Orçamento de VRAM",p.Vram,new[]{"Automático","6,2 GiB","6,5 GiB"},v=>p.Vram=v);
+ Option(506,442,270,"Fluidez a 30 FPS",p.Timing,new[]{"Padrão","Listas maiores primeiro","Reflex desligado"},v=>p.Timing=v);
+ Txt(body,"A VRAM é um orçamento para a próxima partida. O uso real pode variar.",34,552,14,dim);
  }
  void PathRow(int y,string title,string path,Action change){
  Box(body,32,y,936,86,B(card));Txt(body,title,50,y+12,14,blue,true);
@@ -275,7 +325,7 @@ partial class Xenon:Window {
  Btn(body,"Editar bindings.ini",54,366,180,42,()=>Process.Start("notepad.exe","\""+Local("bindings.ini")+"\""));
  Txt(body,hardware.Replace("  •  ","\n\n"),527,135,15).Width=420;
  Txt(body,"Motor   /   "+Engine(),527,279,15,blue);
- Txt(body,"Cache   /   "+p.Cache,527,310,14,dim).Width=415;
+ Txt(body,"Cache   /   "+CacheLabel(),527,310,14,dim).Width=415;
  Btn(body,"Abrir pasta",527,366,146,42,()=>Process.Start("explorer.exe","\""+root.TrimEnd('\\')+"\""));
  Btn(body,"Ver registro",688,366,148,42,()=>{if(!File.Exists(Local("Xenon.log")))throw new Exception("Inicie pelo XENON para criar o registro.");Process.Start("notepad.exe","\""+Local("Xenon.log")+"\"");});
  Txt(body,"Os saves ficam na pasta Dados. Use uma instalação separada para testar.",32,490,15,blue,true);Txt(body,"Para remapear teclas, abra F10 → Controles durante a partida. O arquivo também pode ser editado com o jogo fechado.",32,453,14,dim);
@@ -285,6 +335,7 @@ partial class Xenon:Window {
  if(!File.Exists(Local(Engine()))||!Directory.Exists(Local("shader-replace"))||!File.Exists(Local(@"D3D12\D3D12Core.dll")))throw new Exception("Confira o motor, a pasta de shaders e o Direct3D na pasta do XENON.");
  if(!Path.IsPathRooted(p.Cache)||!Directory.Exists(Path.GetPathRoot(p.Cache)))throw new Exception("Selecione um disco disponível para o cache.");
  var s=new ProcessStartInfo(Local(Engine()),"run \""+p.Game+"\" --execute --console series-s"){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=root,RedirectStandardOutput=true,RedirectStandardError=true};
+ if(p.Vram=="6,5 GiB")s.Arguments+=" --card-budget 6656";else if(p.Vram=="6,2 GiB")s.Arguments+=" --card-budget 6342";
  var e=s.EnvironmentVariables;e["LARP_DATA_DIR"]=Local("Dados");e["LARP_MNK_BINDINGS"]=Local("bindings.ini");e["LARP_CACHE_DIR"]=p.Cache;e["LARP_FRAME_RATE"]=Generated()?"30":Multiplier()>1?"60":p.Rate;e["LARP_RESOLUTION"]=p.Res;e["LARP_FRAME_GENERATION"]="off";e.Remove("LARP_WEATHER_FIX");e.Remove("LARP_RAIN_FIX");
  if(Balanced60()){
   e["LARP_FRAME_GENERATION"]="off";
@@ -325,7 +376,8 @@ partial class Xenon:Window {
  }
  return s;
  }
- void Note(object sender,DataReceivedEventArgs a){if(a.Data==null)return;ReadSample(a.Data);lock(gate){try{if(log!=null&&log.BaseStream.Position<8*1024*1024)log.WriteLine(a.Data);}catch{}}}
+ long lastFlush;
+ void Note(object sender,DataReceivedEventArgs a){if(a.Data==null)return;ReadSample(a.Data);lock(gate){try{if(log!=null&&log.BaseStream.Position<8*1024*1024){log.WriteLine(a.Data);long now=Stopwatch.GetTimestamp();if(now-lastFlush>=2L*Stopwatch.Frequency){log.Flush();lastFlush=now;}}}catch{}}}
  bool closingGame;
  static bool RequestExit(Func<bool> confirm,Func<bool> stillRunning,Func<bool> close){
   return confirm() && stillRunning() && close();
@@ -366,7 +418,7 @@ partial class Xenon:Window {
  foreach(var name in new[]{"vodka","vodka-chuva","vodka-gotas"})if(Process.GetProcessesByName(name).Length>0){MessageBox.Show("O VODKA já está aberto. Feche o jogo antes de iniciar outra sessão.");return;}
  var plan=Plan();Directory.CreateDirectory(p.Cache);Save();
  var child=new Process{StartInfo=plan};child.OutputDataReceived+=Note;child.ErrorDataReceived+=Note;
- log=new StreamWriter(Local("Xenon.log"),false,Encoding.UTF8){AutoFlush=true};
+ log=new StreamWriter(Local("Xenon.log"),false,Encoding.UTF8,16384);
  try{child.Start();}catch{log.Dispose();log=null;throw;}
  closingGame=false;proc=child;BeginTime();child.BeginOutputReadLine();child.BeginErrorReadLine();status.Text="●   Em execução";ShowPage(0);WindowState=WindowState.Minimized;
  Task.Run(()=>{child.WaitForExit();int exit=child.ExitCode;lock(gate){log.Dispose();log=null;}
@@ -377,7 +429,7 @@ partial class Xenon:Window {
  string Hardware(){
  try{return Regex.Replace(Query("Win32_Processor","Name").Replace("(R)","").Split('@')[0].Replace(" CPU "," "),@"\s+"," ").Trim()+"  •  "+Query("Win32_VideoController","Name")+"  •  "+Math.Round(Convert.ToDouble(Query("Win32_ComputerSystem","TotalPhysicalMemory"))/1073741824)+" GB RAM";}catch{return "Hardware indisponível";}}
  Xenon(bool test){
- testing=test;Title="XENON 0.7.6 Beta 2";WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.CanMinimize;WindowStartupLocation=WindowStartupLocation.CenterScreen;
+ testing=test;Title="XENON 0.7.7";WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.CanMinimize;WindowStartupLocation=WindowStartupLocation.CenterScreen;
  double scale=Math.Min(1,Math.Min(SystemParameters.WorkArea.Width/1000,(SystemParameters.WorkArea.Height-10)/730));Width=1000*scale;Height=730*scale;
  Content=new Viewbox{Child=screen};Background=B("#0C0E1B");
  try{if(File.Exists(ini))using(var f=File.OpenRead(ini))p=(Prefs)xml.Deserialize(f);}catch{p=defaults();}
@@ -398,9 +450,9 @@ partial class Xenon:Window {
  credit.Measure(new Size(double.PositiveInfinity,30));
  var alias=Txt(screen,"D4RKBYT3X",550+credit.DesiredSize.Width,681,14,blue,true);
  alias.Foreground=Grad("#58D9FF","#BA85FF");
- Txt(screen,"0.7.6 B2",873,682,13,blue,true);
+ Txt(screen,"0.7.7",873,682,13,blue,true);
  clock.Tick+=(s,e)=>RefreshTime();
- if(!testing){Loaded+=(s,e)=>{if(!Environment.GetCommandLineArgs().Contains("--updated")&&!Playing())Updates(true);};AttachSession();Activated+=(s,e)=>{if(proc==null){AttachSession();if(proc!=null)ShowPage(0);}};}
+ if(!testing){var sensors=new DispatcherTimer{Interval=TimeSpan.FromSeconds(3)};sensors.Tick+=(sender,ev)=>PollGpu();sensors.Start();Closed+=(sender,ev)=>sensors.Stop();Loaded+=(sender,ev)=>PollGpu();Loaded+=(s,e)=>{if(!Environment.GetCommandLineArgs().Contains("--updated")&&!Playing())Updates(true);};AttachSession();Activated+=(s,e)=>{if(proc==null){AttachSession();if(proc!=null)ShowPage(0);}};}
  ShowPage(0);
  Closing+=(s,e)=>{if(proc!=null){e.Cancel=true;WindowState=WindowState.Minimized;}};
  if(!testing)Task.Run(()=>{string h=Hardware();Dispatcher.BeginInvoke(new Action(()=>{hw.Text=hardware=h;if(page==2)ShowPage(2);}));});
@@ -411,8 +463,14 @@ partial class Xenon:Window {
  ShowPage(0);if(exitButton.IsEnabled||!play.IsEnabled||!sessionText.Text.EndsWith("00:00")||fpsText.Text!="—")throw new Exception("Repouso");
  int requests=0;
  Func<bool> fake=()=>{requests++;return true;};
- if(RequestExit(()=>false,()=>true,fake)||RequestExit(()=>true,()=>false,fake)||!RequestExit(()=>true,()=>true,fake)||requests!=1)throw new Exception("Teste de saída");
+ if(RequestExit(()=>false,()=>true,fake)||RequestExit(()=>true,()=>false,fake)||!RequestExit(()=>true,()=>true,fake)||requests!=1)throw new Exception("Saída");
  hw.Text=hardware=Hardware();
+ var savedVram=p.Vram;
+ foreach(string v in new[]{"Automático","6,2 GiB","6,5 GiB"}){
+  p.Vram=v;string args=Plan().Arguments;
+  if(v=="Automático"?args.Contains("--card-budget"):!args.EndsWith(v=="6,5 GiB"?"--card-budget 6656":"--card-budget 6342"))throw new Exception("VRAM");
+ }
+ p.Vram=savedVram;
  var original=p;
  var savedProfile=p.Profile;var savedTiming=p.Timing;var savedRate=p.Rate;
  ChooseRate("60 FPS • DLSS 2×");ChooseProfile("60 sem FG");
@@ -437,12 +495,12 @@ partial class Xenon:Window {
  p.Rate=cap;p.Timing=testMode;
  var env=Plan().EnvironmentVariables;
  if(cap=="60" && (Generated()||env["LARP_FRAME_RATE"]!="60"||env["LARP_FRAME_GENERATION"]!="off"||env["LARP_UPSCALER"]!="dlss"||env["LARP_UPSCALER_SCALE"]!="0.58"||env["LARP_THIN_THREADS"]!="10"||env["LARP_DRAW_SCALE"]!="0.40"||env["LARP_TEXTURE_DETAIL"]!="1"))throw new Exception("Equilibrado sem FG");
- if(env["LARP_DATA_DIR"]!=Local("Dados")||env["LARP_CACHE_DIR"]!=Local("Cache")||env["LARP_MNK_BINDINGS"]!=Local("bindings.ini"))throw new Exception("Pastas do teste");
+ if(env["LARP_DATA_DIR"]!=Local("Dados")||env["LARP_CACHE_DIR"]!=Local("Cache")||env["LARP_MNK_BINDINGS"]!=Local("bindings.ini"))throw new Exception("Pastas do XENON");
  if(env["LARP_THIN_LARGEST_FIRST"]!=(cap=="60"||testMode=="Listas maiores primeiro"?"1":Environment.GetEnvironmentVariable("LARP_THIN_LARGEST_FIRST"))
- ||env["LARP_REFLEX"]!=(cap=="30"&&testMode=="Reflex desligado"?"off":Environment.GetEnvironmentVariable("LARP_REFLEX")))throw new Exception("Teste de fluidez");
+ ||env["LARP_REFLEX"]!=(cap=="30"&&testMode=="Reflex desligado"?"off":Environment.GetEnvironmentVariable("LARP_REFLEX")))throw new Exception("Fluidez");
  }
  p.Profile=savedProfile;p.Timing=savedTiming;p.Rate=savedRate;
- var rows=new List<string>{hardware,"Saida: cancelamento, fim de sessao e confirmacao OK"};
+ ReadSample("times between presents over 150 frames: median 33.3, 99th 44.5, longest 60");if(tail!="44.5")throw new Exception("P99");var sensorsNow=Nvidia.Read();gpuStatus=sensorsNow[0];gpuMem=sensorsNow[1];var rows=new List<string>{string.Join(" ",sensorsNow),hardware,"Saida: cancelamento, fim de sessao e confirmacao OK"};
  if(File.Exists(Local("Xenon.log"))){foreach(string line in File.ReadLines(Local("Xenon.log")))ReadSample(line);rows.Add("Log: "+fps+" fps, "+ms+" ms");}
  proc=Process.GetCurrentProcess();status.Text="●   Em execução";start=Stamp(proc);ShowPage(0);ReadSample("INFO larp_gpu::host: 30.0 fps, 33.3 ms/frame (");UpdateMetrics(400);if(fpsText.Text!="30.0"||msText.Text!="33.3"||sessionText.Text!="06:40")throw new Exception("Métricas");
  if(!exitButton.IsEnabled||play.IsEnabled||exitButton.Content.ToString()!="■   Sair do jogo")throw new Exception("Botão");
